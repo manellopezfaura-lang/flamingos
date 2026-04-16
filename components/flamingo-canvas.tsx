@@ -19,7 +19,7 @@ export function FlamingoCanvas({
 }: {
   onLoaded: () => void
 }) {
-  const scrollProgress = useScrollProgress({ rangeMultiplier: 4 })
+  const scrollProgress = useScrollProgress({ rangeMultiplier: 2.8 })
 
   return (
     <div className="fixed inset-0 z-0" aria-hidden="true">

@@ -39,7 +39,7 @@ function StorySection({
   return (
     <div
       ref={ref}
-      className={`flex flex-row min-h-dvh items-center ${justify} px-6 md:px-16 lg:px-24`}
+      className={`flex flex-row min-h-[70vh] items-center ${justify} px-6 md:px-16 lg:px-24`}
     >
       <motion.div style={{ opacity, y }} className={`max-w-lg ${textAlign}`}>
         {children}
@@ -50,9 +50,9 @@ function StorySection({
 
 export function ScrollStory() {
   return (
-    <section className="relative min-h-[500vh]">
+    <section className="relative">
       {/* Spacer — scroll trigger zone */}
-      <div className="pointer-events-none h-dvh" />
+      <div className="pointer-events-none h-[70vh]" />
 
       {/* Section 1: Born to Fly */}
       <StorySection>
