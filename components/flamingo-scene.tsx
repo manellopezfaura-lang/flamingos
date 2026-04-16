@@ -209,6 +209,19 @@ function Flamingo({
       if (child instanceof THREE.Mesh) {
         child.castShadow = true
         child.receiveShadow = true
+        // Soften pure-black vertex colors (beak) to a warm dark
+        const colorAttr = child.geometry?.attributes.color
+        if (colorAttr && colorAttr instanceof THREE.BufferAttribute) {
+          const arr = colorAttr.array as Float32Array
+          for (let i = 0; i < arr.length; i += 3) {
+            if (arr[i] < 0.05 && arr[i + 1] < 0.05 && arr[i + 2] < 0.05) {
+              arr[i] = 0.18
+              arr[i + 1] = 0.13
+              arr[i + 2] = 0.11
+            }
+          }
+          colorAttr.needsUpdate = true
+        }
       }
     })
     onReady()

@@ -19,7 +19,12 @@ export function FlamingoCanvas({
 }: {
   onLoaded: () => void
 }) {
-  const scrollProgress = useScrollProgress({ rangeMultiplier: 2.8 })
+  // Start animation when hero text finishes fading (~40% of viewport),
+  // end at the Strength section (end of hero + spacer + 3 sections)
+  const scrollProgress = useScrollProgress({
+    startMultiplier: 0.4,
+    rangeMultiplier: 3.4,
+  })
 
   return (
     <div className="fixed inset-0 z-0" aria-hidden="true">

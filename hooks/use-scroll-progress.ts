@@ -4,16 +4,23 @@ import { useEffect, useRef } from "react"
 
 export function useScrollProgress(options?: {
   startPx?: number
+  startMultiplier?: number
   rangePx?: number
   rangeMultiplier?: number
 }): React.MutableRefObject<number> {
   const progress = useRef(0)
   const raf = useRef(0)
-  const multiplier = options?.rangeMultiplier ?? 1
+  const rangeMul = options?.rangeMultiplier ?? 1
+  const startMul = options?.startMultiplier ?? 1
 
   useEffect(() => {
-    let start = options?.startPx ?? window.innerHeight
-    let range = options?.rangePx ?? window.innerHeight * multiplier
+    const computeStart = () =>
+      options?.startPx ?? window.innerHeight * startMul
+    const computeRange = () =>
+      options?.rangePx ?? window.innerHeight * rangeMul
+
+    let start = computeStart()
+    let range = computeRange()
 
     const update = () => {
       const raw = (window.scrollY - start) / range
@@ -26,8 +33,8 @@ export function useScrollProgress(options?: {
     }
 
     const onResize = () => {
-      start = options?.startPx ?? window.innerHeight
-      range = options?.rangePx ?? window.innerHeight * multiplier
+      start = computeStart()
+      range = computeRange()
       update()
     }
 
@@ -40,7 +47,7 @@ export function useScrollProgress(options?: {
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onResize)
     }
-  }, [options?.startPx, options?.rangePx, multiplier])
+  }, [options?.startPx, options?.rangePx, rangeMul, startMul])
 
   return progress
 }
