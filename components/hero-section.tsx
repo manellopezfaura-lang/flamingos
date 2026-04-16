@@ -11,9 +11,17 @@ export function HeroSection({ ready: externalReady }: { ready: boolean }) {
 
   // Fallback: show content even if WebGL fails
   useEffect(() => {
+    if (externalReady) return
     const t = setTimeout(() => setFallbackReady(true), 4000)
     return () => clearTimeout(t)
-  }, [])
+  }, [externalReady])
+
+  function scrollToStory() {
+    window.scrollTo({
+      top: window.innerHeight * 1.1,
+      behavior: reduced ? "auto" : "smooth",
+    })
+  }
 
   // Fade out hero content on scroll
   const { scrollY } = useScroll()
@@ -54,7 +62,7 @@ export function HeroSection({ ready: externalReady }: { ready: boolean }) {
             {/* Upper block: badge + heading */}
             <div className="max-w-2xl">
               <motion.div initial={initial} animate={animate} transition={t(0.2)}>
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-4 py-1.5 text-[13px] text-white/50 backdrop-blur-sm">
+                <span className="inline-flex flex-row items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-4 py-1.5 text-[13px] text-white/50 backdrop-blur-sm">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#E8614D]" />
                   An experiment in digital beauty
                 </span>
@@ -85,11 +93,12 @@ export function HeroSection({ ready: externalReady }: { ready: boolean }) {
                 initial={initial}
                 animate={animate}
                 transition={t(0.8)}
-                className="pointer-events-auto mt-8 flex items-center gap-6"
+                className="pointer-events-auto mt-8 flex flex-row items-center gap-6"
               >
                 <button
                   type="button"
-                  className="group flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-medium text-[#0a0a0a] transition-all duration-300 hover:shadow-[0_0_30px_rgba(255,255,255,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
+                  onClick={scrollToStory}
+                  className="group flex flex-row items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-medium text-[#0a0a0a] transition-all duration-300 hover:shadow-[0_0_30px_rgba(255,255,255,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
                 >
                   Watch the flight
                   <svg
@@ -109,6 +118,7 @@ export function HeroSection({ ready: externalReady }: { ready: boolean }) {
                 </button>
                 <button
                   type="button"
+                  onClick={scrollToStory}
                   className="text-sm text-white/50 transition-colors duration-300 hover:text-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                 >
                   Learn more

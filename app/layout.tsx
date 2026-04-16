@@ -13,6 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  ),
   title: "Flamingos — Grace in Motion",
   description:
     "An experiment in digital beauty. Where natural elegance meets digital craft.",
@@ -23,7 +26,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "Flamingos — Grace in Motion",
     description:
       "An experiment in digital beauty. Where natural elegance meets digital craft.",

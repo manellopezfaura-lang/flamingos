@@ -12,15 +12,12 @@ export function useScrollProgress(options?: {
   const multiplier = options?.rangeMultiplier ?? 1
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
     let start = options?.startPx ?? window.innerHeight
     let range = options?.rangePx ?? window.innerHeight * multiplier
 
     const update = () => {
       const raw = (window.scrollY - start) / range
-      const clamped = Math.min(1, Math.max(0, raw))
-      progress.current = reduced ? Math.round(clamped) : clamped
+      progress.current = Math.min(1, Math.max(0, raw))
     }
 
     const onScroll = () => {

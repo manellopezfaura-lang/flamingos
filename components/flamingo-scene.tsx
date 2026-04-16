@@ -81,6 +81,7 @@ function SceneEnvironment({
     if (scene.background instanceof THREE.Color) scene.background.copy(temp)
     if (scene.fog instanceof THREE.Fog) {
       scene.fog.color.copy(temp)
+      // eslint-disable-next-line react-hooks/immutability -- R3F animation pattern
       scene.fog.near = THREE.MathUtils.lerp(40, 1, envT)
       scene.fog.far = THREE.MathUtils.lerp(250, 5000, envT)
     }
@@ -364,6 +365,7 @@ function CameraRig({
 
     const parallax = kf([[0, 1], [0.85, 1], [1, 0.3]], t)
 
+    // eslint-disable-next-line react-hooks/immutability -- R3F animation pattern
     camera.position.x = THREE.MathUtils.lerp(
       camera.position.x,
       camX + mouse.current.x * 5 * parallax,

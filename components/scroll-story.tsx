@@ -39,7 +39,7 @@ function StorySection({
   return (
     <div
       ref={ref}
-      className={`flex min-h-dvh items-center ${justify} px-6 md:px-16 lg:px-24`}
+      className={`flex flex-row min-h-dvh items-center ${justify} px-6 md:px-16 lg:px-24`}
     >
       <motion.div style={{ opacity, y }} className={`max-w-lg ${textAlign}`}>
         {children}
@@ -93,7 +93,7 @@ export function ScrollStory() {
       {/* Final section — flamingo in its natural habitat */}
       <div className="pointer-events-none relative flex min-h-dvh flex-col">
         {/* Title — upper area, above the flamingo */}
-        <div className="flex flex-1 items-start justify-center pt-[12vh]">
+        <div className="flex flex-row flex-1 items-start justify-center pt-[12vh]">
           <motion.h2
             className="text-center text-[clamp(2.5rem,8vw,7rem)] font-bold leading-[0.85] tracking-[-0.04em] text-white/80"
             initial={{ opacity: 0, y: 20 }}
@@ -113,17 +113,17 @@ export function ScrollStory() {
             <p className="text-xs tracking-[0.2em] text-white/30 uppercase">
               Flamingos
             </p>
-            <nav className="flex gap-8">
-              <span className="text-xs tracking-wide text-white/25">
+            <ul className="flex flex-row gap-8">
+              <li className="text-xs tracking-wide text-white/25">
                 Design & Code
-              </span>
-              <span className="text-xs tracking-wide text-white/25">
+              </li>
+              <li className="text-xs tracking-wide text-white/25">
                 Three.js
-              </span>
-              <span className="text-xs tracking-wide text-white/25">
+              </li>
+              <li className="text-xs tracking-wide text-white/25">
                 2025
-              </span>
-            </nav>
+              </li>
+            </ul>
             <p className="text-xs text-white/20">
               An experiment in digital beauty
             </p>
