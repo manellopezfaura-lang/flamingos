@@ -272,11 +272,12 @@ function Flamingo({
     // ─── Position keyframes ───
     const xKF: KF[] = isDesktop
       ? [[0, 18], [0.15, 0], [0.40, 15], [0.65, -12], [1, 0]]
-      : [[0, 3], [0.15, 0], [0.40, 4], [0.65, -4], [1, 0]]
+      : [[0, 0], [0.15, 0], [0.40, 4], [0.65, -4], [1, 0]]
 
-    const yKF: KF[] = [
-      [0, 8], [0.15, 5], [0.40, 6], [0.65, 4], [1, 15],
-    ]
+    // On mobile, flamingo sits lower at hero (below text) and during the final
+    const yKF: KF[] = isDesktop
+      ? [[0, 8], [0.15, 5], [0.40, 6], [0.65, 4], [1, 15]]
+      : [[0, -2], [0.15, 5], [0.40, 6], [0.65, 4], [1, 15]]
 
     const floatAmp = kf([[0, 0.6], [0.15, 0.3], [0.85, 0.3], [1, 0.5]], t)
     const floatY = Math.sin(state.clock.elapsedTime * 0.5) * floatAmp
@@ -305,10 +306,12 @@ function Flamingo({
     gltf.scene.rotation.set(rot.current.x, baseRotY + rot.current.y, 0)
 
     // ─── Scale ───
+    // Slightly smaller on mobile so flamingo doesn't dominate the narrow viewport
+    const scaleMul = isDesktop ? 1 : 0.75
     const baseScale = kf(
       [[0, 0.35], [0.15, 0.22], [0.40, 0.25], [0.65, 0.22], [1, 0.35]],
       t
-    )
+    ) * scaleMul
     const hoverBonus = dragging.current ? 0.03 : hovered.current ? 0.02 : 0
     const s = THREE.MathUtils.lerp(
       gltf.scene.scale.x,
@@ -365,8 +368,11 @@ function CameraRig({
     return () => window.removeEventListener("mousemove", onMove)
   }, [])
 
-  useFrame(() => {
+  useFrame((state) => {
     const t = scrollProgress.current
+    const isDesktop = state.viewport.aspect > 1
+    // On mobile (portrait), push camera back to compensate for narrow viewport
+    const zMul = isDesktop ? 1 : 1.6
 
     const lookX = kf([[0, 0], [0.15, 0], [0.40, 10], [0.65, -8], [1, 0]], t)
     const lookY = kf([[0, 8], [0.15, 5], [0.40, 5], [0.65, 4], [1, 15]], t)
@@ -374,7 +380,7 @@ function CameraRig({
 
     const camX = kf([[0, 0], [0.15, 0], [0.40, -3], [0.65, 3], [1, 0]], t)
     const camY = kf([[0, 5], [0.15, 3], [0.40, 4], [0.65, 3], [1, 0]], t)
-    const camZ = kf([[0, 100], [0.15, 80], [0.40, 85], [0.65, 80], [1, 250]], t)
+    const camZ = kf([[0, 100], [0.15, 80], [0.40, 85], [0.65, 80], [1, 250]], t) * zMul
 
     const parallax = kf([[0, 1], [0.85, 1], [1, 0.3]], t)
 
@@ -404,9 +410,10 @@ function GraceText({
   scrollProgress: React.MutableRefObject<number>
 }) {
   const groupRef = useRef<THREE.Group>(null)
+  const textRef = useRef<THREE.Mesh>(null)
   const matRef = useRef<THREE.Material | null>(null)
 
-  useFrame(() => {
+  useFrame((state) => {
     if (!groupRef.current) return
     const t = scrollProgress.current
     const opacity = kf([[0, 0], [0.01, 0.15], [0.16, 0.15], [0.22, 0]], t)
@@ -417,11 +424,18 @@ function GraceText({
       })
     }
     if (matRef.current) matRef.current.opacity = opacity
+    // Responsive font size: shrink more aggressively on portrait viewports
+    if (textRef.current) {
+      const a = state.viewport.aspect
+      const fs = a > 1 ? 18 : Math.min(18, Math.max(a * 14, 5))
+      ;(textRef.current as unknown as { fontSize: number }).fontSize = fs
+    }
   })
 
   return (
     <group ref={groupRef} visible={false}>
       <Text
+        ref={textRef}
         position={[0, 5, -15]}
         fontSize={18}
         color="white"
@@ -474,6 +488,11 @@ function FlockBird({
     )
     groupRef.current.visible = opacity > 0.01
     if (opacity > 0.01) {
+      // Pull birds closer to center on narrow viewports so they don't get cropped
+      const isDesktop = state.viewport.aspect > 1
+      const xMul = isDesktop ? 1 : 0.55
+      groupRef.current.position.x = position[0] * xMul
+
       // Manual morph target animation — unique speed & phase per bird
       const wing = (Math.sin(state.clock.elapsedTime * speed * 4 + phase * Math.PI * 2) + 1) / 2
       groupRef.current.traverse((child) => {
