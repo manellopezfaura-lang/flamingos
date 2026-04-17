@@ -274,10 +274,11 @@ function Flamingo({
       ? [[0, 18], [0.15, 0], [0.40, 15], [0.65, -12], [1, 0]]
       : [[0, 0], [0.15, 0], [0.40, 4], [0.65, -4], [1, 0]]
 
-    // On mobile, flamingo sits lower at hero (below text) and during the final
+    // On mobile, flamingo sits centered with head clearly above the
+    // description text
     const yKF: KF[] = isDesktop
       ? [[0, 8], [0.15, 5], [0.40, 6], [0.65, 4], [1, 15]]
-      : [[0, -2], [0.15, 5], [0.40, 6], [0.65, 4], [1, 15]]
+      : [[0, 5], [0.15, 5], [0.40, 6], [0.65, 4], [1, 15]]
 
     const floatAmp = kf([[0, 0.6], [0.15, 0.3], [0.85, 0.3], [1, 0.5]], t)
     const floatY = Math.sin(state.clock.elapsedTime * 0.5) * floatAmp
@@ -306,12 +307,12 @@ function Flamingo({
     gltf.scene.rotation.set(rot.current.x, baseRotY + rot.current.y, 0)
 
     // ─── Scale ───
-    // Slightly smaller on mobile so flamingo doesn't dominate the narrow viewport
-    const scaleMul = isDesktop ? 1 : 0.75
-    const baseScale = kf(
-      [[0, 0.35], [0.15, 0.22], [0.40, 0.25], [0.65, 0.22], [1, 0.35]],
-      t
-    ) * scaleMul
+    // Mobile uses a larger hero scale (head visible + bold presence) but
+    // smaller scales during scroll so the flamingo doesn't dominate
+    const scaleKF: KF[] = isDesktop
+      ? [[0, 0.35], [0.15, 0.22], [0.40, 0.25], [0.65, 0.22], [1, 0.35]]
+      : [[0, 0.52], [0.15, 0.17], [0.40, 0.19], [0.65, 0.17], [1, 0.32]]
+    const baseScale = kf(scaleKF, t)
     const hoverBonus = dragging.current ? 0.03 : hovered.current ? 0.02 : 0
     const s = THREE.MathUtils.lerp(
       gltf.scene.scale.x,
@@ -371,11 +372,17 @@ function CameraRig({
   useFrame((state) => {
     const t = scrollProgress.current
     const isDesktop = state.viewport.aspect > 1
-    // On mobile (portrait), push camera back to compensate for narrow viewport
-    const zMul = isDesktop ? 1 : 1.6
+    // On mobile (portrait), push camera back to compensate for narrow viewport,
+    // but keep it closer at the hero so the flamingo reads bigger and the head
+    // is prominent
+    const zMul = isDesktop
+      ? 1
+      : kf([[0, 1.15], [0.15, 1.6], [1, 1.6]], t)
 
     const lookX = kf([[0, 0], [0.15, 0], [0.40, 10], [0.65, -8], [1, 0]], t)
-    const lookY = kf([[0, 8], [0.15, 5], [0.40, 5], [0.65, 4], [1, 15]], t)
+    const lookY = isDesktop
+      ? kf([[0, 8], [0.15, 5], [0.40, 5], [0.65, 4], [1, 15]], t)
+      : kf([[0, 5], [0.15, 5], [0.40, 5], [0.65, 4], [1, 15]], t)
     target.set(lookX, lookY, 0)
 
     const camX = kf([[0, 0], [0.15, 0], [0.40, -3], [0.65, 3], [1, 0]], t)
